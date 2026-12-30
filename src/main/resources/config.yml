@@ -1,0 +1,80 @@
+# Config version (do not modify manually)
+# 配置版本号（请勿手动修改）
+config-version: 1
+
+# Language file name (in lang/ directory, without extension)
+# 语言文件名（位于 lang/ 目录下，不含后缀）
+lang: zh_cn
+
+# ════════════════════════════════════════════════════════════════
+#  Health display
+#  生命显示
+# ════════════════════════════════════════════════════════════════
+# 1: above the name, 2: below the name, 3: packet-only TextDisplay
+# 1：名字上方，2：名字下方，3：仅发包的展示实体
+display-mode: 1
+
+# Default style for players without a saved choice (fancy or nopack).
+# 未保存个人选择的玩家默认使用的样式（fancy 或 nopack）。
+default-mode: fancy
+
+# Maximum distance in blocks. The vanilla below-name slot requires less than 10 blocks.
+# 最大显示距离（格）。原版名字下方计分板要求距离小于 10 格。
+range: 10.0
+
+# Offset above the player and scale for mode 3.
+# 模式 3 的头顶偏移（格）与缩放比例。
+height: 0.65
+scale: 0.84
+
+# Rows from top to bottom. Saturation is drawn on the food icons.
+# 从上到下的显示顺序。饱和度叠加在饥饿值图标上。
+display:
+  # Health and absorption hearts / 生命值与吸收生命
+  health: true
+  # Food level / 饥饿值
+  hunger: true
+  # Saturation outline / 饱和度轮廓
+  saturation: true
+  # Armor points / 盔甲值
+  armor: true
+
+effects:
+  # Low health and depleted saturation shake / 低血量和饱和度耗尽时的抖动
+  shake: true
+  # Damage and healing flashes / 受伤和回血时的闪光
+  flash: true
+
+# Shake at or below this combined health and absorption value. Set to 0 to disable.
+# 生命值与吸收值之和不超过此值时抖动。设为 0 可关闭。
+critical-health: 4.0
+
+# ════════════════════════════════════════════════════════════════
+#  Player preferences
+#  玩家偏好
+# ════════════════════════════════════════════════════════════════
+storage:
+  # pdc: player data, json: player_settings/<uuid>.json, sqlite: player_settings.db, mysql: remote database
+  # pdc：玩家数据，json：player_settings/<UUID>.json，sqlite：player_settings.db，mysql：远程数据库
+  type: pdc
+
+  # Used only when type is mysql. Create the database first.
+  # 仅在 type 为 mysql 时使用。请先创建数据库。
+  mysql:
+    host: localhost
+    port: 3306
+    database: publichealthdisplay
+    username: root
+    password: ""
+
+# ════════════════════════════════════════════════════════════════
+#  Resource pack
+#  资源包
+# ════════════════════════════════════════════════════════════════
+resource-pack:
+  # Direct download URL for output/output.zip. Leave blank for manual installation.
+  # output/output.zip 的下载直链。手动安装时留空。
+  url: ""
+  # Leave blank to calculate SHA-1 from output/output.zip. Specify it for a merged pack.
+  # 留空时自动计算 output/output.zip 的 SHA-1。合并资源包时请填写实际文件的 SHA-1。
+  sha1: ""

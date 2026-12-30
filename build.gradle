@@ -1,0 +1,66 @@
+def localPaper = providers.gradleProperty('paperServerDir').orNull
+buildscript {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    }
+    dependencies {
+        if (!project.hasProperty('paperServerDir')) {
+            classpath 'io.papermc.paperweight:paperweight-userdev:2.0.0-beta.21'
+        }
+    }
+}
+apply plugin: 'java'
+if (!localPaper) apply plugin: 'io.papermc.paperweight.userdev'
+
+group = 'dev.tako.publichealthdisplay'
+version = '1.0.0'
+def paperVersion = providers.gradleProperty('paperVersion').getOrElse('1.20.6')
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    if (localPaper) {
+        def server = files("${localPaper}/versions/${paperVersion}/paper-${paperVersion}.jar") +
+            fileTree("${localPaper}/libraries") { include '**/*.jar' }
+        compileOnly server
+        testImplementation server
+    } else {
+        paperweight.paperDevBundle("${paperVersion}-R0.1-SNAPSHOT")
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.mockito:mockito-core:5.19.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+processResources {
+    from('resourcepack') { into 'resourcepack' }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+test {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.get().asFile
+}
+['compatTest': ['compatServerDir', '1.21.11'], 'paper1214Test': ['paper1214Dir', '1.21.4']].each { taskName, options ->
+    def runtimeDir = project.findProperty(options[0])
+    if (!runtimeDir) return
+    tasks.register(taskName, Test) {
+        useJUnitPlatform()
+        workingDir = layout.buildDirectory.get().asFile
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = files("${runtimeDir}/versions/${options[1]}/paper-${options[1]}.jar") +
+            fileTree("${runtimeDir}/libraries") { include '**/*.jar' } +
+            sourceSets.test.runtimeClasspath.filter { !it.absolutePath.startsWith(file(localPaper).absolutePath) }
+        dependsOn testClasses
+    }
+}
+jar {
+    manifest.attributes('paperweight-mappings-namespace': 'mojang')
+}
