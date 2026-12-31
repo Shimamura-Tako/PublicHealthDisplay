@@ -10,8 +10,10 @@ lang: zh_cn
 #  Health display
 #  生命显示
 # ════════════════════════════════════════════════════════════════
-# 1: above the name, 2: below the name, 3: packet-only TextDisplay
-# 1：名字上方，2：名字下方，3：仅发包的展示实体
+# 1: above the name, 2: one row below the name, 3: packet-only TextDisplay
+# 1：名字上方，2：名字下方仅显示一排，3：仅发包的展示实体
+# Mode 2 priority: health, hunger with saturation, armor. Only the first 10 icons are shown.
+# 模式 2 按生命值、饥饿值与饱和度、盔甲值的顺序选取首项可见数值，最多显示前 10 个图标。
 display-mode: 1
 
 # Default style for players without a saved choice (fancy or nopack).

@@ -20,6 +20,20 @@ record Hud(boolean health, boolean hunger, boolean saturation, boolean armor, bo
         return health ? hearts : new Frame(List.of(), false, hearts.hardcore());
     }
 
+    // The below-name scoreboard has room for one row. Keep the first health
+    // slots, or fall back to the highest enabled meter in HUD order.
+    Frame topRow(Frame frame) {
+        var icons = frame.icons();
+        int start = 0;
+        if (!health) {
+            start = Math.max(0, icons.size() - COLUMNS);
+        } else {
+            while (start < icons.size() && icons.get(start).metric()) start++;
+        }
+        int end = Math.min(start + COLUMNS, icons.size());
+        return new Frame(icons.subList(start, end), frame.flash(), frame.hardcore());
+    }
+
     Frame build(Frame hearts, Player target, int tick) {
         var attribute = armor ? target.getAttribute(Protocol.armor()) : null;
         int protection = attribute == null ? 0 : (int) attribute.getValue();

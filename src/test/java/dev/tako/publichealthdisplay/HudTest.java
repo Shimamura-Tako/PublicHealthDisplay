@@ -7,6 +7,21 @@ import static org.junit.jupiter.api.Assertions.*;
 class HudTest {
     private final Frame health = frame(new State(20, 15, 0, Kind.RED, false), 4, 1, false);
 
+    @Test void belowNameShowsOnlyTheHighestVisibleMeter() {
+        var all = new Hud(true, true, true, true, true, true);
+        var extended = frame(new State(40, 35, 4, Kind.RED, false), 4, 1, false);
+        var full = all.build(extended, 13, 5.5f, 7, false, 4);
+        assertEquals(extended.icons().subList(0, 10), all.topRow(full).icons());
+        assertEquals(all.topRow(full), all.topRow(all.plain(extended)));
+
+        var food = new Hud(false, true, true, true, true, true);
+        var meters = food.build(health, 13, 5.5f, 7, false, 4);
+        assertEquals(meters.icons().subList(10, 20), food.topRow(meters).icons());
+        var armor = new Hud(false, false, false, true, true, true);
+        assertEquals(meters.icons().subList(0, 10), armor.topRow(armor.build(health, 13, 5.5f, 7, false, 4)).icons());
+        assertTrue(armor.topRow(armor.build(health, 13, 5.5f, 0, false, 4)).icons().isEmpty());
+    }
+
     @Test void orderAndPartialValues() {
         var hud = new Hud(true, true, true, true, true, true);
         var bar = hud.build(health, 13, 5.5f, 7, false, 4);

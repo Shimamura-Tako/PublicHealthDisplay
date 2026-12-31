@@ -172,6 +172,10 @@ public final class HealthDisplayPlugin extends JavaPlugin implements Listener {
             var hearts = bar.sample(target, critical, hud);
             var plain = hud.plain(hearts);
             var frame = withFont.isEmpty() ? hearts : hud.build(hearts, target, org.bukkit.Bukkit.getCurrentTick());
+            if (displayMode == 2) {
+                frame = hud.topRow(frame);
+                plain = hud.topRow(plain);
+            }
             if (plain.icons().isEmpty()) withoutFont.clear();
             if (frame.icons().isEmpty()) withFont.clear();
             if (withFont.isEmpty() && withoutFont.isEmpty()) continue;
