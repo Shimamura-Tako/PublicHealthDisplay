@@ -250,7 +250,7 @@ public final class HealthDisplayPlugin extends JavaPlugin implements Listener {
     }
 
     private void showSponsors(CommandSender sender) {
-        if (sponsors == null) sponsors = new Sponsors();
+        if (sponsors == null) sponsors = new Sponsors(getLogger());
         var scheduler = getServer().getScheduler();
         sponsors.fetch().thenAccept(names -> {
             if (!isEnabled()) return;

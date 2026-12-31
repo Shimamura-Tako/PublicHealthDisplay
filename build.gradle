@@ -14,7 +14,7 @@ apply plugin: 'java'
 if (!localPaper) apply plugin: 'io.papermc.paperweight.userdev'
 
 group = 'dev.tako.publichealthdisplay'
-version = '1.0.0'
+version = '1.0.1'
 def paperVersion = providers.gradleProperty('paperVersion').getOrElse('1.20.6')
 repositories {
     mavenLocal()

@@ -8,21 +8,59 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+import java.util.logging.Logger;
 
 final class Sponsors {
     private static final URI SOURCE = URI.create(
             "https://raw.githubusercontent.com/Shimamura-Tako/PublicHealthDisplay/sponsors/sponsors.txt");
-    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    private CompletableFuture<List<String>> pending;
+    private static final URI FALLBACK = URI.create(
+            "https://api.github.com/repos/Shimamura-Tako/PublicHealthDisplay/contents/sponsors.txt?ref=sponsors");
+    private static final long CACHE_NANOS = Duration.ofMinutes(30).toNanos();
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
+            .version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final Logger logger;
+    private long started;
+    private CompletableFuture<List<String>> cached;
 
-    // Concurrent commands share the request, but a later command reads the latest file.
-    synchronized CompletableFuture<List<String>> fetch() {
-        if (pending != null && !pending.isDone()) return pending;
-        var request = HttpRequest.newBuilder(SOURCE).timeout(Duration.ofSeconds(8)).GET().build();
-        pending = client.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
-                .thenApply(response -> names(response.statusCode(), response.body()))
-                .exceptionally(error -> List.of());
-        return pending;
+    Sponsors(Logger logger) {
+        this.logger = logger;
+    }
+
+    CompletableFuture<List<String>> fetch() {
+        return fetch(System.nanoTime(), this::download);
+    }
+
+    // Share the first request and its result, including failures, for the entire window.
+    synchronized CompletableFuture<List<String>> fetch(long now, Supplier<CompletableFuture<List<String>>> download) {
+        if (cached == null || now - started >= CACHE_NANOS) {
+            started = now;
+            cached = download.get();
+        }
+        return cached;
+    }
+
+    private CompletableFuture<List<String>> download() {
+        return request(SOURCE, "text/plain").thenCompose(names ->
+                names.isEmpty() ? request(FALLBACK, "application/vnd.github.raw+json")
+                        : CompletableFuture.completedFuture(names));
+    }
+
+    private CompletableFuture<List<String>> request(URI source, String accept) {
+        var request = HttpRequest.newBuilder(source).timeout(Duration.ofSeconds(8))
+                .header("User-Agent", "PublicHealthDisplay").header("Accept", accept).GET().build();
+        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                .thenApply(response -> {
+                    var result = names(response.statusCode(), response.body());
+                    if (result.isEmpty()) {
+                        logger.warning("No sponsors from " + source.getHost() + " (HTTP " + response.statusCode() + ")");
+                    }
+                    return result;
+                })
+                .exceptionally(error -> {
+                    logger.warning("Sponsor request to " + source.getHost() + " failed: " + error);
+                    return List.of();
+                });
     }
 
     static List<String> names(int status, String body) {
